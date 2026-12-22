@@ -12,13 +12,13 @@ describe('MarkupPopupComponent', () => {
   });
 
   it('should have default values', () => {
-    expect(component.visible).toBeFalse();
+    expect(component.visible).toBe(false);
     expect(component.value).toBe('');
   });
 
   describe('onHiding', () => {
     it('should emit visibleChange false', () => {
-      spyOn(component.visibleChange, 'emit');
+      vi.spyOn(component.visibleChange, 'emit').mockImplementation(() => {});
       component.onHiding();
       expect(component.visibleChange.emit).toHaveBeenCalledWith(false);
     });

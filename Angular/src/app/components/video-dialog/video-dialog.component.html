@@ -13,7 +13,7 @@
     <dx-text-box
       placeholder="Enter video URL..."
       [showClearButton]="true"
-      [value]="url"
+      [value]="url()"
       (onValueChanged)="onUrlChanged($event)"
     ></dx-text-box>
 
@@ -24,7 +24,7 @@
       labelText=""
       accept="video/*"
       uploadMode="useForm"
-      [value]="fileValue"
+      [value]="fileValue()"
       (onValueChanged)="onFileChanged($event)"
     ></dx-file-uploader>
 

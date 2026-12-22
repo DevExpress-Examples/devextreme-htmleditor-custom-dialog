@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnDestroy, signal } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxFileUploaderModule } from 'devextreme-angular/ui/file-uploader';
 import { DxPopupModule } from 'devextreme-angular/ui/popup';
@@ -17,7 +17,6 @@ export interface VideoDialogData {
   selector: 'app-video-dialog',
   imports: [DxButtonModule, DxFileUploaderModule, DxPopupModule, DxTextBoxModule],
   templateUrl: './video-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./video-dialog.component.scss'],
 })
 export class VideoDialogComponent implements OnDestroy {
@@ -29,8 +28,8 @@ export class VideoDialogComponent implements OnDestroy {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() videoApply = new EventEmitter<{ index: number; length: number; embedType: string; url: string }>();
 
-  url = '';
-  fileValue: File[] = [];
+  readonly url = signal('');
+  readonly fileValue = signal<File[]>([]);
   popupTitle = 'Insert Video';
   applyText = 'Insert';
 
@@ -42,16 +41,16 @@ export class VideoDialogComponent implements OnDestroy {
   }
 
   onShown(): void {
-    this.url = this.data.existingUrl;
+    this.url.set(this.data.existingUrl);
     this.finalUrl = this.data.existingUrl;
-    this.fileValue = [];
+    this.fileValue.set([]);
     this.popupTitle = this.data.existingUrl ? 'Edit Video' : 'Insert Video';
     this.applyText = this.data.existingUrl ? 'Apply Changes' : 'Insert';
   }
 
   onHiding(): void {
-    this.url = '';
-    this.fileValue = [];
+    this.url.set('');
+    this.fileValue.set([]);
     this.finalUrl = '';
     this.revokeBlob();
     this.visibleChange.emit(false);
@@ -59,17 +58,17 @@ export class VideoDialogComponent implements OnDestroy {
 
   onUrlChanged(event: { value?: string }): void {
     const nextUrl = event.value ?? '';
-    this.url = nextUrl;
+    this.url.set(nextUrl);
 
     if (!nextUrl) {
-      if (!this.fileValue.length) {
+      if (!this.fileValue().length) {
         this.finalUrl = '';
       }
       return;
     }
 
     this.revokeBlob();
-    this.fileValue = [];
+    this.fileValue.set([]);
     this.finalUrl = nextUrl;
   }
 
@@ -77,7 +76,7 @@ export class VideoDialogComponent implements OnDestroy {
     const file = event.value?.[0];
 
     if (!file) {
-      if (!this.url) {
+      if (!this.url()) {
         this.finalUrl = '';
       }
       return;
@@ -86,8 +85,8 @@ export class VideoDialogComponent implements OnDestroy {
     this.revokeBlob();
     this.createdBlobUrl = URL.createObjectURL(file);
     this.finalUrl = this.createdBlobUrl;
-    this.url = '';
-    this.fileValue = [file];
+    this.url.set('');
+    this.fileValue.set([file]);
   }
 
   apply(): void {
@@ -114,8 +113,8 @@ export class VideoDialogComponent implements OnDestroy {
       this.createdBlobUrl = null;
     }
 
-    this.url = '';
-    this.fileValue = [];
+    this.url.set('');
+    this.fileValue.set([]);
     this.finalUrl = '';
     this.visibleChange.emit(false);
   }

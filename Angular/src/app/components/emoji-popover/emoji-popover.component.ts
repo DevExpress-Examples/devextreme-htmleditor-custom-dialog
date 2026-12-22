@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular/ui/popover';
 import { DxTextBoxModule } from 'devextreme-angular/ui/text-box';
 import { EMOJI_LIST, EmojiItem } from '../../data';
@@ -7,7 +7,6 @@ import { EMOJI_LIST, EmojiItem } from '../../data';
   selector: 'app-emoji-popover',
   imports: [DxPopoverModule, DxTextBoxModule],
   templateUrl: './emoji-popover.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./emoji-popover.component.scss'],
 })
 export class EmojiPopoverComponent {
@@ -17,15 +16,15 @@ export class EmojiPopoverComponent {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() emojiInsert = new EventEmitter<string>();
 
-  searchTerm = '';
+  readonly searchTerm = signal('');
 
-  get filteredEmojis(): readonly EmojiItem[] {
-    const term = this.searchTerm.toLowerCase().trim();
+  readonly filteredEmojis = computed<readonly EmojiItem[]>(() => {
+    const term = this.searchTerm().toLowerCase().trim();
     return EMOJI_LIST.filter((emoji) => emoji.terms.includes(term));
-  }
+  });
 
   onSearchChanged(event: { value?: string }): void {
-    this.searchTerm = event.value ?? '';
+    this.searchTerm.set(event.value ?? '');
   }
 
   onEmojiClick(char: string): void {
@@ -33,7 +32,7 @@ export class EmojiPopoverComponent {
   }
 
   onHiding(): void {
-    this.searchTerm = '';
+    this.searchTerm.set('');
     this.visibleChange.emit(false);
   }
 }

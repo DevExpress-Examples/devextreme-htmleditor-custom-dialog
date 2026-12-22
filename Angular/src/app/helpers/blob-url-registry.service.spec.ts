@@ -5,7 +5,11 @@ describe('BlobUrlRegistryService', () => {
 
   beforeEach(() => {
     service = new BlobUrlRegistryService();
-    spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('should register and revoke a blob URL', () => {

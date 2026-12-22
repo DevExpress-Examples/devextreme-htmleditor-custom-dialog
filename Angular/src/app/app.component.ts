@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { DxHtmlEditorModule } from 'devextreme-angular/ui/html-editor';
 import { InitializedEvent } from 'devextreme/ui/html_editor';
 import {
@@ -27,7 +27,6 @@ interface SelectionRange {
     VideoDialogComponent,
   ],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnDestroy {
@@ -43,18 +42,18 @@ export class AppComponent implements OnDestroy {
 
   private editorInstance: any;
 
-  emojiPopoverVisible = false;
-  emojiTarget: Element | null = null;
+  readonly emojiPopoverVisible = signal(false);
+  readonly emojiTarget = signal<Element | null>(null);
   private emojiInsertIndex = 0;
 
-  linkDialogVisible = false;
-  linkDialogData: LinkDialogData = { index: 0, length: 0, selectedText: '', selectedFormats: {}, url: '' };
+  readonly linkDialogVisible = signal(false);
+  readonly linkDialogData = signal<LinkDialogData>({ index: 0, length: 0, selectedText: '', selectedFormats: {}, url: '' });
 
-  videoDialogVisible = false;
-  videoDialogData: VideoDialogData = { index: 0, length: 0, existingUrl: '' };
+  readonly videoDialogVisible = signal(false);
+  readonly videoDialogData = signal<VideoDialogData>({ index: 0, length: 0, existingUrl: '' });
 
-  markupPopupVisible = false;
-  markupValue = INITIAL_MARKUP;
+  readonly markupPopupVisible = signal(false);
+  readonly markupValue = signal(INITIAL_MARKUP);
 
   readonly linkButtonOptions = {
     icon: 'link',
@@ -96,7 +95,7 @@ export class AppComponent implements OnDestroy {
 
     this.editorInstance.insertText(this.emojiInsertIndex, char, {});
     this.editorInstance.setSelection(this.emojiInsertIndex + char.length, 0);
-    this.emojiPopoverVisible = false;
+    this.emojiPopoverVisible.set(false);
   }
 
   onLinkApply(event: { index: number; length: number; text: string; formats: Record<string, unknown> }): void {
@@ -132,8 +131,8 @@ export class AppComponent implements OnDestroy {
     }
 
     this.emojiInsertIndex = this.getSelectionOrEnd().index;
-    this.emojiTarget = event.element;
-    this.emojiPopoverVisible = true;
+    this.emojiTarget.set(event.element);
+    this.emojiPopoverVisible.set(true);
   }
 
   private openLinkDialog(): void {
@@ -148,8 +147,8 @@ export class AppComponent implements OnDestroy {
 
     delete selectedFormats.link;
 
-    this.linkDialogData = { index, length, selectedText, selectedFormats, url };
-    this.linkDialogVisible = true;
+    this.linkDialogData.set({ index, length, selectedText, selectedFormats, url });
+    this.linkDialogVisible.set(true);
   }
 
   private openVideoDialog(): void {
@@ -166,8 +165,8 @@ export class AppComponent implements OnDestroy {
       existingUrl = insertObj?.video ?? insertObj?.nativeVideo ?? '';
     }
 
-    this.videoDialogData = { index, length, existingUrl };
-    this.videoDialogVisible = true;
+    this.videoDialogData.set({ index, length, existingUrl });
+    this.videoDialogVisible.set(true);
   }
 
   private openMarkupPopup(): void {
@@ -175,8 +174,8 @@ export class AppComponent implements OnDestroy {
       return;
     }
 
-    this.markupValue = this.editorInstance.option('value') ?? INITIAL_MARKUP;
-    this.markupPopupVisible = true;
+    this.markupValue.set(this.editorInstance.option('value') ?? INITIAL_MARKUP);
+    this.markupPopupVisible.set(true);
   }
 
   private getSelectionOrEnd(): SelectionRange {

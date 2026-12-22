@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxHtmlEditorModule, type DxHtmlEditorTypes } from 'devextreme-angular/ui/html-editor';
 import type dxHtmlEditor from 'devextreme/ui/html_editor';
@@ -11,7 +11,6 @@ import { LinkDialogData } from './link-dialog.types';
   selector: 'app-link-dialog',
   imports: [DxButtonModule, DxHtmlEditorModule, DxPopupModule, DxTextBoxModule],
   templateUrl: './link-dialog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./link-dialog.component.scss'],
 })
 export class LinkDialogComponent {
@@ -21,12 +20,12 @@ export class LinkDialogComponent {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() linkApply = new EventEmitter<{ index: number; length: number; text: string; formats: Record<string, unknown> }>();
 
-  url = '';
+  readonly url = signal('');
 
   private textEditorInstance: dxHtmlEditor | null = null;
 
   onUrlChanged(event: { value?: string }): void {
-    this.url = event.value ?? '';
+    this.url.set(event.value ?? '');
   }
 
   onTextEditorInitialized(event: DxHtmlEditorTypes.InitializedEvent): void {
@@ -34,7 +33,7 @@ export class LinkDialogComponent {
   }
 
   onShown(): void {
-    this.url = this.data.url;
+    this.url.set(this.data.url);
     this.seedTextEditor();
   }
 
@@ -43,16 +42,16 @@ export class LinkDialogComponent {
   }
 
   apply(): void {
-    if (!this.textEditorInstance || !this.url) {
+    if (!this.textEditorInstance || !this.url()) {
       return;
     }
 
-    const normalizedUrl = normalizeAndValidateLinkUrl(this.url);
+    const normalizedUrl = normalizeAndValidateLinkUrl(this.url());
     if (!normalizedUrl) {
       return;
     }
 
-    this.url = normalizedUrl;
+    this.url.set(normalizedUrl);
 
     const rawText = this.textEditorInstance
       .getText(0, this.textEditorInstance.getLength())

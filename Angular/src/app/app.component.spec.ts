@@ -27,10 +27,10 @@ describe('AppComponent', () => {
   });
 
   it('should initialize dialog visibility to false', () => {
-    expect(app.emojiPopoverVisible).toBeFalse();
-    expect(app.linkDialogVisible).toBeFalse();
-    expect(app.videoDialogVisible).toBeFalse();
-    expect(app.markupPopupVisible).toBeFalse();
+    expect(app.emojiPopoverVisible()).toBe(false);
+    expect(app.linkDialogVisible()).toBe(false);
+    expect(app.videoDialogVisible()).toBe(false);
+    expect(app.markupPopupVisible()).toBe(false);
   });
 
   it('should render the HtmlEditor host element', () => {
@@ -42,7 +42,7 @@ describe('AppComponent', () => {
 
   describe('onEditorInitialized', () => {
     it('should store editor instance', () => {
-      const mockEditor = { register: jasmine.createSpy(), get: jasmine.createSpy().and.returnValue(null) };
+      const mockEditor = { register: vi.fn(), get: vi.fn().mockReturnValue(null) };
       app.onEditorInitialized({ component: mockEditor } as any);
       // Editor instance is private, but we can verify via behavior
       expect(mockEditor.get).toHaveBeenCalled();
@@ -56,10 +56,10 @@ describe('AppComponent', () => {
 
     it('should insert emoji and close popover', () => {
       const mockEditor = {
-        insertText: jasmine.createSpy(),
-        setSelection: jasmine.createSpy(),
-        get: jasmine.createSpy().and.returnValue(null),
-        register: jasmine.createSpy(),
+        insertText: vi.fn(),
+        setSelection: vi.fn(),
+        get: vi.fn().mockReturnValue(null),
+        register: vi.fn(),
       };
       app.onEditorInitialized({ component: mockEditor } as any);
 
@@ -67,7 +67,7 @@ describe('AppComponent', () => {
 
       expect(mockEditor.insertText).toHaveBeenCalled();
       expect(mockEditor.setSelection).toHaveBeenCalled();
-      expect(app.emojiPopoverVisible).toBeFalse();
+      expect(app.emojiPopoverVisible()).toBe(false);
     });
   });
 
@@ -78,11 +78,11 @@ describe('AppComponent', () => {
 
     it('should insert text with formats', () => {
       const mockEditor = {
-        insertText: jasmine.createSpy(),
-        setSelection: jasmine.createSpy(),
-        delete: jasmine.createSpy(),
-        get: jasmine.createSpy().and.returnValue(null),
-        register: jasmine.createSpy(),
+        insertText: vi.fn(),
+        setSelection: vi.fn(),
+        delete: vi.fn(),
+        get: vi.fn().mockReturnValue(null),
+        register: vi.fn(),
       };
       app.onEditorInitialized({ component: mockEditor } as any);
 
@@ -95,11 +95,11 @@ describe('AppComponent', () => {
 
     it('should not delete when length is 0', () => {
       const mockEditor = {
-        insertText: jasmine.createSpy(),
-        setSelection: jasmine.createSpy(),
-        delete: jasmine.createSpy(),
-        get: jasmine.createSpy().and.returnValue(null),
-        register: jasmine.createSpy(),
+        insertText: vi.fn(),
+        setSelection: vi.fn(),
+        delete: vi.fn(),
+        get: vi.fn().mockReturnValue(null),
+        register: vi.fn(),
       };
       app.onEditorInitialized({ component: mockEditor } as any);
 
@@ -116,12 +116,12 @@ describe('AppComponent', () => {
 
     it('should insert embed and newline', () => {
       const mockEditor = {
-        insertEmbed: jasmine.createSpy(),
-        insertText: jasmine.createSpy(),
-        setSelection: jasmine.createSpy(),
-        delete: jasmine.createSpy(),
-        get: jasmine.createSpy().and.returnValue(null),
-        register: jasmine.createSpy(),
+        insertEmbed: vi.fn(),
+        insertText: vi.fn(),
+        setSelection: vi.fn(),
+        delete: vi.fn(),
+        get: vi.fn().mockReturnValue(null),
+        register: vi.fn(),
       };
       app.onEditorInitialized({ component: mockEditor } as any);
 
